@@ -75,7 +75,7 @@ namespace IdServer.Loader
             
             if (options.Claims.Any())
             {
-                client.Claims = options.Claims;
+                client.Claims = options.Claims.Select(c => new ClientClaim(c.Type, c.Value, c.ValueType)).ToList();
             }
             
             if (options.AllowedCorsOrigins.Any())
