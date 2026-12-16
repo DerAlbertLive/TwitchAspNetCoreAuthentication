@@ -8,6 +8,28 @@ namespace IdServer.Loader
 {
     public class ResourceLoader
     {
+        public static IEnumerable<ApiScope> LoadApiScopes(IConfiguration configuration)
+        {
+            var resources = configuration.GetSection("Scopes:Api").Get<ApiScopeOption[]>();
+
+            if (resources == null)
+            {
+                return new ApiScope[0];
+            }
+
+            var customScopes = from r in resources
+                select new ApiScope(r.Name, r.DisplayName, r.UserClaims)
+                {
+                    Enabled = r.Enabled,
+                    Description = r.Description,
+                    Emphasize = r.Emphasize,
+                    Required = r.Required,
+                    ShowInDiscoveryDocument = r.ShowInDiscoveryDocument
+                };
+
+            return customScopes;
+        }
+
         public static IEnumerable<ApiResource> LoadApiResources(IConfiguration configuration)
         {
             var resources = configuration.GetSection("Scopes:Api").Get<ApiScopeOption[]>();
@@ -23,16 +45,7 @@ namespace IdServer.Loader
                 {
                     Enabled = r.Enabled,
                     Description = r.Description,
-                    Scopes = new HashSet<Scope>(new[]
-                    {
-                        new Scope(r.Name,r.DisplayName,r.UserClaims)
-                        {
-                            Emphasize = r.Emphasize,
-                            Required = r.Required,
-                            ShowInDiscoveryDocument = r.ShowInDiscoveryDocument,
-                            Description = r.Description
-                        } 
-                    })
+                    Scopes = new HashSet<string>(new[] { r.Name })
                 };
 
             return customResources;

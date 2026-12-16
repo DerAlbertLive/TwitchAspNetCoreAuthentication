@@ -3,6 +3,7 @@
 
 
 using System;
+using IdentityServer4.Services;
 using IdentityServer4.Validation;
 using IdServer.Configuration;
 using IdServer.Loader;
@@ -24,7 +25,9 @@ namespace IdServer
 
         public IServiceProvider ConfigureServices(IServiceCollection services)
         {
-            services.AddMvc();
+            services.AddControllersWithViews();
+            services.AddDistributedMemoryCache();
+            services.AddSingleton<IReplayCache, DefaultReplayCache>();
 
             services.Configure<IISOptions>(iis => 
             {
@@ -40,6 +43,7 @@ namespace IdServer
                 })
                 .AddInMemoryClients(ClientLoader.LoadClient(_config))
                 .AddInMemoryIdentityResources(ResourceLoader.LoadIdentityResources(_config))
+                .AddInMemoryApiScopes(ResourceLoader.LoadApiScopes(_config))
                 .AddInMemoryApiResources(ResourceLoader.LoadApiResources(_config))
                 .AddDeveloperSigningCredential(persistKey:true)
                 .AddSecretParser<JwtBearerClientAssertionSecretParser>()
@@ -53,9 +57,14 @@ namespace IdServer
         public void Configure(IApplicationBuilder app)
         {
             app.UseDeveloperExceptionPage();
-            app.UseIdentityServer();
             app.UseStaticFiles();
-            app.UseMvcWithDefaultRoute();
+            app.UseRouting();
+            app.UseIdentityServer();
+            app.UseAuthorization();
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapDefaultControllerRoute();
+            });
         }
     }
 
