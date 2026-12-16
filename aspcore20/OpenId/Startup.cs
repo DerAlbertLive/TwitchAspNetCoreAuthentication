@@ -85,6 +85,8 @@ namespace OpenId
 
             AddSecondOpenIdConfiguration(authBuilder);
 
+            services.AddRazorPages();
+
             services.AddMvc();
         }
 
@@ -103,13 +105,17 @@ namespace OpenId
 
             app.UseStaticFiles();
 
+            app.UseRouting();
+
             app.UseAuthentication();
 
-            app.UseMvc(routes =>
+            app.UseAuthorization();
+            app.UseEndpoints(endpoints =>
             {
-                routes.MapRoute(
+                endpoints.MapControllerRoute(
                     name: "default",
-                    template: "{controller}/{action=Index}/{id?}");
+                    pattern: "{controller}/{action=Index}/{id?}");
+                endpoints.MapRazorPages();
             });
         }
 

@@ -36,6 +36,7 @@ namespace DataProtection
                     o.LoginPath = "/Login";
                     o.AccessDeniedPath = "/Denied";
                 });
+            services.AddRazorPages();
             services.AddMvc()
                 .AddRazorPagesOptions(o =>
                 {
@@ -58,13 +59,17 @@ namespace DataProtection
 
             app.UseStaticFiles();
 
+            app.UseRouting();
+
             app.UseAuthentication();
-            
-            app.UseMvc(routes =>
+
+            app.UseAuthorization();
+            app.UseEndpoints(endpoints =>
             {
-                routes.MapRoute(
+                endpoints.MapControllerRoute(
                     name: "default",
-                    template: "{controller}/{action=Index}/{id?}");
+                    pattern: "{controller}/{action=Index}/{id?}");
+                endpoints.MapRazorPages();
             });
         }
     }

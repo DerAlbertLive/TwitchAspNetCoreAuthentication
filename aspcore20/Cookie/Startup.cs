@@ -33,6 +33,7 @@ namespace Cookie
                     o.Cookie.Name = "ADC.CookieDemo.Auth";
                     o.LoginPath = "/Login";
                 });
+            services.AddRazorPages();
             services.AddMvc();
         }
 
@@ -50,13 +51,17 @@ namespace Cookie
 
             app.UseStaticFiles();
 
+            app.UseRouting();
+
             app.UseAuthentication();
-            
-            app.UseMvc(routes =>
+
+            app.UseAuthorization();
+            app.UseEndpoints(endpoints =>
             {
-                routes.MapRoute(
+                endpoints.MapControllerRoute(
                     name: "default",
-                    template: "{controller}/{action=Index}/{id?}");
+                    pattern: "{controller}/{action=Index}/{id?}");
+                endpoints.MapRazorPages();
             });
         }
     }
